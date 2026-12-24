@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="description" content="Aplicación web progresiva (PWA) sin internet para controlar gastos e ingresos personales con almacenamiento local en IndexedDB.">
+  <meta name="theme-color" content="#0f766e">
+  <title>Gastos PWA</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./iconos/icono.svg">
+  <link rel="apple-touch-icon" href="./iconos/icono-192.png">
+  <link rel="stylesheet" href="./estilos.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido-principal" data-i18n="saltarContenido">Saltar al contenido principal</a>
+
+  <header class="encabezado">
+    <div class="contenedor encabezado-interior">
+      <div class="marca">
+        <img src="./iconos/icono.svg" alt="" width="36" height="36" class="marca-icono" aria-hidden="true">
+        <div>
+          <h1 class="marca-titulo" data-i18n="appTitulo">Gastos PWA</h1>
+          <p class="marca-subtitulo" data-i18n="avisoPrivacidad">Tus datos no salen de este dispositivo</p>
+        </div>
+      </div>
+
+      <div class="controles-globales">
+        <button type="button" id="btn-instalar" class="btn btn-primario btn-sm" hidden data-i18n="instalarApp">Instalar</button>
+
+        <div class="control-tema">
+          <label for="selector-tema" class="sr-only" data-i18n="temaLabel">Tema</label>
+          <select id="selector-tema" class="campo-compacto">
+            <option value="auto" data-i18n="temaAuto">Automático</option>
+            <option value="claro" data-i18n="temaClaro">Claro</option>
+            <option value="oscuro" data-i18n="temaOscuro">Oscuro</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-idioma" class="btn btn-secundario btn-sm" aria-label="Cambiar idioma a inglés">EN</button>
+      </div>
+    </div>
+
+    <nav id="nav-principal" class="navegacion" aria-label="Secciones principales">
+      <div class="contenedor navegacion-lista">
+        <button type="button" class="nav-btn activo" data-vista="resumen" aria-current="page" data-i18n="navResumen">Resumen</button>
+        <button type="button" class="nav-btn" data-vista="movimientos" data-i18n="navMovimientos">Movimientos</button>
+        <button type="button" class="nav-btn" data-vista="presupuestos" data-i18n="navPresupuestos">Presupuestos</button>
+        <button type="button" class="nav-btn" data-vista="recurrentes" data-i18n="navRecurrentes">Recurrentes</button>
+        <button type="button" class="nav-btn" data-vista="datos" data-i18n="navDatos">Datos</button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="contenedor zona-banners">
+    <div id="banner-error" class="banner banner-peligro" role="alert" hidden>
+      <span id="banner-error-texto"></span>
+    </div>
+
+    <div id="banner-offline" class="banner banner-info" role="status" hidden>
+      <span data-i18n="sinConexion">Modo sin conexión activo</span>
+    </div>
+
+    <div id="banner-actualizacion" class="banner banner-acento" role="status" hidden>
+      <span data-i18n="nuevaVersion">Hay una versión nueva disponible</span>
+      <button type="button" id="btn-actualizar-sw" class="btn btn-primario btn-sm" data-i18n="actualizar">Actualizar</button>
+    </div>
+
+    <div id="banner-ejemplo" class="banner banner-aviso" role="status" hidden>
+      <span data-i18n="bannerEjemplo">Estás viendo datos de ejemplo.</span>
+      <button type="button" id="btn-borrar-ejemplo" class="btn btn-secundario btn-sm" data-i18n="borrarEjemplo">Borrar datos de ejemplo</button>
+    </div>
+  </div>
+
+  <main id="contenido-principal" class="contenedor contenido-principal" tabindex="-1">
+    <!-- Vista: Resumen -->
+    <section id="vista-resumen" class="vista" aria-labelledby="titulo-vista-resumen">
+      <h2 id="titulo-vista-resumen" class="sr-only" data-i18n="navResumen">Resumen</h2>
+
+      <!-- Estado vacío de primera visita -->
+      <article id="panel-bienvenida" class="tarjeta bienvenida" hidden>
+        <div class="bienvenida-icono" aria-hidden="true">🔒</div>
+        <h3 data-i18n="bienvenidaTitulo">Empieza a llevar tus finanzas con privacidad</h3>
+        <p data-i18n="bienvenidaTexto">Registra tu primer movimiento o explora la aplicación con 3 meses de datos ficticios que puedes borrar en un clic.</p>
+        <p class="texto-privacidad-chip" data-i18n="avisoPrivacidadDetalle">Todo se guarda localmente en tu navegador (IndexedDB), sin cuentas ni servidores.</p>
+        <div class="acciones-grupo centrado">
+          <button type="button" id="btn-cargar-ejemplo" class="btn btn-primario" data-i18n="cargarEjemplo">Cargar datos de ejemplo</button>
+          <button type="button" id="btn-ir-primer-mov" class="btn btn-secundario" data-i18n="agregarPrimero">Registrar primer movimiento</button>
+        </div>
+      </article>
+
+      <div id="panel-resumen-contenido">
+        <div class="barra-periodo">
+          <div class="selector-mes">
+            <button type="button" id="btn-mes-anterior" class="btn btn-icono" aria-label="Mes anterior">◀</button>
+            <h3 id="etiqueta-mes-actual" class="mes-titulo"></h3>
+            <button type="button" id="btn-mes-siguiente" class="btn btn-icono" aria-label="Mes siguiente">▶</button>
+          </div>
+          <button type="button" id="btn-acceso-rapido-mov" class="btn btn-primario" data-i18n="nuevoMovimiento">Nuevo movimiento</button>
+        </div>
+
+        <div class="rejilla-kpi">
+          <article class="tarjeta kpi kpi-ingreso">
+            <span class="kpi-etiqueta" data-i18n="ingresos">Ingresos</span>
+            <strong id="kpi-ingresos" class="kpi-valor">$0.00</strong>
+            <span id="kpi-ingresos-comp" class="kpi-comp"></span>
+          </article>
+
+          <article class="tarjeta kpi kpi-gasto">
+            <span class="kpi-etiqueta" data-i18n="gastos">Gastos</span>
+            <strong id="kpi-gastos" class="kpi-valor">$0.00</strong>
+            <span id="kpi-gastos-comp" class="kpi-comp"></span>
+          </article>
+
+          <article class="tarjeta kpi kpi-saldo">
+            <span class="kpi-etiqueta" data-i18n="saldo">Saldo</span>
+            <strong id="kpi-saldo" class="kpi-valor">$0.00</strong>
+            <span id="kpi-saldo-comp" class="kpi-comp"></span>
+          </article>
+        </div>
+
+        <section id="bloque-presupuestos-resumen" class="tarjeta" hidden aria-labelledby="titulo-presupuestos-resumen">
+          <h3 id="titulo-presupuestos-resumen" class="subtitulo-tarjeta" data-i18n="presupuestosTitulo">Presupuestos del mes</h3>
+          <div id="lista-presupuestos-resumen" class="lista-presupuestos"></div>
+        </section>
+
+        <div class="rejilla-graficas">
+          <article class="tarjeta">
+            <h3 class="subtitulo-tarjeta" data-i18n="graficaDonaTitulo">Gastos por categoría</h3>
+            <div id="contenedor-grafica-dona"></div>
+          </article>
+
+          <article class="tarjeta">
+            <h3 class="subtitulo-tarjeta" data-i18n="graficaBarrasTitulo">Ingresos y gastos por mes</h3>
+            <div id="contenedor-grafica-barras"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista: Movimientos -->
+    <section id="vista-movimientos" class="vista" hidden aria-labelledby="titulo-vista-movimientos">
+      <div class="layout-dos-columnas">
+        <article class="tarjeta">
+          <h2 id="titulo-form-movimiento" class="subtitulo-tarjeta">Nuevo movimiento</h2>
+          <form id="form-movimiento" class="formulario" novalidate>
+            <input type="hidden" id="mov-id">
+
+            <div class="campo">
+              <label for="mov-tipo" data-i18n="tipoLabel">Tipo</label>
+              <select id="mov-tipo" required>
+                <option value="gasto" data-i18n="tipoGasto">Gasto</option>
+                <option value="ingreso" data-i18n="tipoIngreso">Ingreso</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="mov-monto" data-i18n="montoLabel">Monto (MXN)</label>
+              <input id="mov-monto" type="text" inputmode="decimal" autocomplete="off" required placeholder="0.00">
+            </div>
+
+            <div class="campo">
+              <label for="mov-categoria" data-i18n="categoriaLabel">Categoría</label>
+              <select id="mov-categoria" required></select>
+            </div>
+
+            <div class="campo">
+              <label for="mov-fecha" data-i18n="fechaLabel">Fecha</label>
+              <input id="mov-fecha" type="date" required>
+            </div>
+
+            <div class="campo">
+              <label for="mov-nota" data-i18n="notaLabel">Nota (opcional)</label>
+              <input id="mov-nota" type="text" maxlength="200" autocomplete="off">
+            </div>
+
+            <p id="error-form-movimiento" class="mensaje-error" role="alert" hidden></p>
+
+            <div class="acciones-grupo">
+              <button type="submit" id="btn-guardar-mov" class="btn btn-primario">Guardar movimiento</button>
+              <button type="button" id="btn-cancelar-mov" class="btn btn-secundario" hidden data-i18n="cancelar">Cancelar</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="tarjeta">
+          <h2 id="titulo-vista-movimientos" class="subtitulo-tarjeta">Movimientos</h2>
+
+          <div class="barra-filtros">
+            <div class="campo">
+              <label for="filtro-mes" data-i18n="filtrarMes">Mes</label>
+              <select id="filtro-mes"></select>
+            </div>
+
+            <div class="campo">
+              <label for="filtro-categoria" data-i18n="filtrarCategoria">Categoría</label>
+              <select id="filtro-categoria"></select>
+            </div>
+
+            <div class="campo campo-busqueda">
+              <label for="filtro-texto" data-i18n="filtrarTexto">Buscar</label>
+              <input id="filtro-texto" type="search" autocomplete="off">
+            </div>
+
+            <button type="button" id="btn-limpiar-filtros" class="btn btn-secundario btn-sm" data-i18n="limpiarFiltros">Limpiar filtros</button>
+          </div>
+
+          <ul id="lista-movimientos" class="lista-movimientos"></ul>
+          <p id="vacio-movimientos" class="estado-vacio" hidden data-i18n="sinMovimientosFiltro">No hay movimientos que coincidan con los filtros.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Vista: Presupuestos y categorías -->
+    <section id="vista-presupuestos" class="vista" hidden aria-labelledby="titulo-vista-presupuestos">
+      <div class="barra-periodo">
+        <div class="selector-mes">
+          <button type="button" id="btn-mes-anterior-pres" class="btn btn-icono" aria-label="Mes anterior">◀</button>
+          <h2 id="etiqueta-mes-pres" class="mes-titulo"></h2>
+          <button type="button" id="btn-mes-siguiente-pres" class="btn btn-icono" aria-label="Mes siguiente">▶</button>
+        </div>
+      </div>
+
+      <article class="tarjeta bloque-espaciado">
+        <h3 id="titulo-vista-presupuestos" class="subtitulo-tarjeta" data-i18n="presupuestosTitulo">Presupuestos del mes</h3>
+        <div id="lista-presupuestos" class="lista-presupuestos"></div>
+        <p id="vacio-presupuestos" class="estado-vacio" hidden data-i18n="presupuestosVacio"></p>
+      </article>
+
+      <div class="layout-dos-columnas">
+        <article class="tarjeta">
+          <h3 id="titulo-form-categoria" class="subtitulo-tarjeta">Nueva categoría</h3>
+          <form id="form-categoria" class="formulario" novalidate>
+            <input type="hidden" id="cat-id">
+
+            <div class="campo">
+              <label for="cat-nombre" data-i18n="nombreCategoriaLabel">Nombre</label>
+              <input id="cat-nombre" type="text" maxlength="40" required autocomplete="off">
+            </div>
+
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="cat-icono" data-i18n="iconoCategoriaLabel">Icono (emoji)</label>
+                <input id="cat-icono" type="text" maxlength="8" value="🏷️" autocomplete="off">
+              </div>
+
+              <div class="campo">
+                <label for="cat-color" data-i18n="colorCategoriaLabel">Color</label>
+                <input id="cat-color" type="color" value="#0f766e" class="campo-color">
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="cat-tipo" data-i18n="tipoCategoriaLabel">Aplica a</label>
+              <select id="cat-tipo">
+                <option value="gasto" data-i18n="tipoGasto">Gasto</option>
+                <option value="ingreso" data-i18n="tipoIngreso">Ingreso</option>
+                <option value="ambos" data-i18n="tipoAmbos">Gastos e ingresos</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="cat-presupuesto" data-i18n="presupuestoMensualLabel">Presupuesto mensual (MXN, opcional)</label>
+              <input id="cat-presupuesto" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            </div>
+
+            <p id="error-form-categoria" class="mensaje-error" role="alert" hidden></p>
+
+            <div class="acciones-grupo">
+              <button type="submit" id="btn-guardar-cat" class="btn btn-primario">Guardar categoría</button>
+              <button type="button" id="btn-cancelar-cat" class="btn btn-secundario" hidden data-i18n="cancelar">Cancelar</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="tarjeta">
+          <h3 class="subtitulo-tarjeta" data-i18n="categoriasTitulo">Categorías</h3>
+          <ul id="lista-categorias" class="lista-simple"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Vista: Recurrentes -->
+    <section id="vista-recurrentes" class="vista" hidden aria-labelledby="titulo-vista-recurrentes">
+      <div class="layout-dos-columnas">
+        <article class="tarjeta">
+          <h2 id="titulo-form-recurrente" class="subtitulo-tarjeta">Nuevo recurrente</h2>
+          <p class="texto-ayuda" data-i18n="recurrentesDescripcion"></p>
+
+          <form id="form-recurrente" class="formulario" novalidate>
+            <input type="hidden" id="rec-id">
+
+            <div class="campo">
+              <label for="rec-nota" data-i18n="descripcionRecurrenteLabel">Descripción</label>
+              <input id="rec-nota" type="text" maxlength="200" required autocomplete="off">
+            </div>
+
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="rec-tipo" data-i18n="tipoLabel">Tipo</label>
+                <select id="rec-tipo">
+                  <option value="gasto" data-i18n="tipoGasto">Gasto</option>
+                  <option value="ingreso" data-i18n="tipoIngreso">Ingreso</option>
+                </select>
+              </div>
+
+              <div class="campo">
+                <label for="rec-monto" data-i18n="montoLabel">Monto (MXN)</label>
+                <input id="rec-monto" type="text" inputmode="decimal" required autocomplete="off" placeholder="0.00">
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="rec-categoria" data-i18n="categoriaLabel">Categoría</label>
+              <select id="rec-categoria" required></select>
+            </div>
+
+            <div class="fila-campos">
+              <div class="campo">
+                <label for="rec-dia" data-i18n="diaDelMesLabel">Día del mes (1 a 31)</label>
+                <input id="rec-dia" type="number" min="1" max="31" value="1" required>
+              </div>
+
+              <div class="campo">
+                <label for="rec-inicio" data-i18n="fechaInicioLabel">A partir de</label>
+                <input id="rec-inicio" type="date" required>
+              </div>
+            </div>
+
+            <p class="texto-ayuda" data-i18n="diaDelMesAyuda"></p>
+            <p id="error-form-recurrente" class="mensaje-error" role="alert" hidden></p>
+
+            <div class="acciones-grupo">
+              <button type="submit" id="btn-guardar-rec" class="btn btn-primario">Guardar</button>
+              <button type="button" id="btn-cancelar-rec" class="btn btn-secundario" hidden data-i18n="cancelar">Cancelar</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="tarjeta">
+          <h2 id="titulo-vista-recurrentes" class="subtitulo-tarjeta" data-i18n="recurrentesTitulo">Movimientos recurrentes mensuales</h2>
+          <ul id="lista-recurrentes" class="lista-simple"></ul>
+          <p id="vacio-recurrentes" class="estado-vacio" hidden data-i18n="sinRecurrentes"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Vista: Datos y respaldos -->
+    <section id="vista-datos" class="vista" hidden aria-labelledby="titulo-vista-datos">
+      <h2 id="titulo-vista-datos" class="sr-only" data-i18n="datosTitulo">Datos</h2>
+
+      <article class="tarjeta tarjeta-privacidad bloque-espaciado">
+        <strong data-i18n="avisoPrivacidad">Tus datos no salen de este dispositivo</strong>
+        <p data-i18n="avisoPrivacidadDetalle">Todo se guarda localmente en tu navegador (IndexedDB), sin cuentas ni servidores.</p>
+      </article>
+
+      <div class="rejilla-datos">
+        <article class="tarjeta">
+          <h3 class="subtitulo-tarjeta" data-i18n="csvTitulo">Exportar e importar CSV</h3>
+          <p class="texto-ayuda" data-i18n="csvTexto"></p>
+          <div class="acciones-grupo">
+            <button type="button" id="btn-exportar-csv" class="btn btn-primario" data-i18n="exportarCsv">Exportar CSV</button>
+            <button type="button" id="btn-importar-csv" class="btn btn-secundario" data-i18n="importarCsv">Importar CSV</button>
+            <input id="input-importar-csv" type="file" accept=".csv,text/csv" hidden tabindex="-1" aria-hidden="true">
+          </div>
+        </article>
+
+        <article class="tarjeta">
+          <h3 class="subtitulo-tarjeta" data-i18n="jsonTitulo">Copia de seguridad completa (JSON)</h3>
+          <p class="texto-ayuda" data-i18n="jsonTexto"></p>
+          <div class="acciones-grupo">
+            <button type="button" id="btn-exportar-json" class="btn btn-primario" data-i18n="exportarJson">Descargar respaldo JSON</button>
+            <button type="button" id="btn-importar-json" class="btn btn-secundario" data-i18n="importarJson">Restaurar respaldo JSON</button>
+            <input id="input-importar-json" type="file" accept=".json,application/json" hidden tabindex="-1" aria-hidden="true">
+          </div>
+        </article>
+
+        <article class="tarjeta tarjeta-peligro">
+          <h3 class="subtitulo-tarjeta" data-i18n="zonaPeligroTitulo">Borrar todos los datos</h3>
+          <p class="texto-ayuda" data-i18n="zonaPeligroTexto"></p>
+          <div class="acciones-grupo">
+            <button type="button" id="btn-borrar-todo" class="btn btn-peligro" data-i18n="borrarTodoBoton">Borrar todos los datos</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-interior">
+      <span data-i18n="avisoPrivacidad">Tus datos no salen de este dispositivo</span>
+      <span>Gastos PWA · IndexedDB · Offline-first</span>
+    </div>
+  </footer>
+
+  <!-- Toast de notificaciones accesibles (con opción de Deshacer) -->
+  <div id="zona-toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-mensaje"></span>
+    <button type="button" id="btn-toast-deshacer" class="btn btn-sm btn-primario" hidden data-i18n="deshacer">Deshacer</button>
+  </div>
+
+  <!-- Diálogo genérico de confirmación -->
+  <dialog id="dialogo-confirmar" class="dialogo" aria-labelledby="dialogo-confirmar-titulo">
+    <h3 id="dialogo-confirmar-titulo" class="dialogo-titulo"></h3>
+    <p id="dialogo-confirmar-texto" class="dialogo-texto"></p>
+    <div class="acciones-grupo derecha">
+      <button type="button" id="btn-dialogo-cancelar" class="btn btn-secundario" data-i18n="cancelar">Cancelar</button>
+      <button type="button" id="btn-dialogo-aceptar" class="btn btn-peligro" data-i18n="eliminar">Eliminar</button>
+    </div>
+  </dialog>
+
+  <!-- Diálogo de doble confirmación para borrar todos los datos -->
+  <dialog id="dialogo-borrar-todo" class="dialogo" aria-labelledby="dialogo-wipe-titulo">
+    <h3 id="dialogo-wipe-titulo" class="dialogo-titulo"></h3>
+    <p id="dialogo-wipe-texto" class="dialogo-texto"></p>
+
+    <div id="bloque-wipe-palabra" class="campo" hidden>
+      <label for="input-wipe-palabra" id="label-wipe-palabra"></label>
+      <input id="input-wipe-palabra" type="text" autocomplete="off">
+    </div>
+
+    <div class="acciones-grupo derecha">
+      <button type="button" id="btn-wipe-cancelar" class="btn btn-secundario" data-i18n="cancelar">Cancelar</button>
+      <button type="button" id="btn-wipe-siguiente" class="btn btn-peligro"></button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Temporales y registros
+*.log
+tmp/
+.env
+.env.*
+
+# Cobertura o artefactos locales
+coverage/

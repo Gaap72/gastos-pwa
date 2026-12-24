@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Gastos PWA">
+  <rect width="512" height="512" fill="#0f766e"/>
+  <rect x="116" y="160" width="280" height="204" rx="36" fill="#f0fdfa"/>
+  <rect x="116" y="160" width="280" height="60" rx="24" fill="#ccfbf1"/>
+  <rect x="284" y="234" width="120" height="70" rx="22" fill="#115e59"/>
+  <circle cx="324" cy="269" r="15" fill="#5eead4"/>
+  <rect x="152" y="278" width="26" height="50" rx="8" fill="#14b8a6"/>
+  <rect x="192" y="252" width="26" height="76" rx="8" fill="#0f766e"/>
+  <rect x="232" y="230" width="26" height="98" rx="8" fill="#0d9488"/>
+</svg>

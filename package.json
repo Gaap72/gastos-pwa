@@ -1,0 +1,16 @@
+{
+  "name": "gastos-pwa",
+  "version": "1.0.0",
+  "description": "Aplicación web progresiva (PWA) sin dependencias para controlar gastos e ingresos personales, con funcionamiento offline y almacenamiento local en IndexedDB.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Genaro Aurelio Antonio Pacheco",
+  "scripts": {
+    "test": "node --test \"pruebas/*.test.mjs\"",
+    "comprobar": "node scripts/comprobar.mjs",
+    "iconos": "node scripts/generar-iconos.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
