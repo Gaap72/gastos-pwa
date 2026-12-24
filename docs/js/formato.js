@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+
 /**
  * Utilidades puras de formato para montos en centavos enteros (MXN) y fechas locales.
  * Evita cálculos con números flotantes para los centavos y evita desfases de zona horaria

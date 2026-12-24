@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 

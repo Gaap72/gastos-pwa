@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+
 /**
  * Service Worker de Gastos PWA.
  * Estrategia cache-first para el app shell versionado con hash de contenido,
@@ -5,7 +9,7 @@
  */
 
 const PREFIJO_CACHE = 'gastos-pwa-';
-const VERSION_CACHE = 'gastos-pwa-168b2816bdb6';
+const VERSION_CACHE = 'gastos-pwa-e5d86dc0a093';
 
 const ARCHIVOS_APP_SHELL = [
   './',

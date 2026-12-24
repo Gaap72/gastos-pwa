@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+
 /**
  * Exportación e importación de archivos CSV conforme a RFC 4180.
  * Incluye protección contra inyección de fórmulas en hojas de cálculo (Excel/Calc)

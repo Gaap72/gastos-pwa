@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+
 /**
  * Controlador principal de Gastos PWA.
  * Coordina IndexedDB, lógica pura, renderizado seguro, exportación/importación,
@@ -1125,3 +1129,6 @@ iniciar().catch((err) => {
   console.error('Error al iniciar Gastos PWA:', err);
   mostrarBannerError(t(estado.idioma, 'errorAlmacenamientoInicio'));
 });
+
+// Crédito de autoría en la consola.
+console.info('gastos-pwa · © 2026 Gaap72 · https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf');

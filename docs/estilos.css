@@ -1,3 +1,9 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+ * SPDX-License-Identifier: MIT
+ * https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+ */
+
 /* ==========================================================================
    Gastos PWA — Hoja de estilos principal (mobile-first, accesible, claro/oscuro)
    Sin dependencias externas ni estilos en línea.
@@ -1083,4 +1089,14 @@ select {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.credito-autor {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.credito-autor a {
+  color: inherit;
 }

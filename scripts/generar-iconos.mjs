@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/gastos-pwa · gaap72-fp-84a27493cf
+
 /**
  * Genera los iconos PNG (192x192 y 512x512, estándar y maskable) para la PWA
  * sin dependencias externas, escribiendo el formato PNG manualmente con node:zlib.
